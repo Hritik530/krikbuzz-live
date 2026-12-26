@@ -8,8 +8,11 @@ import {
   MatchFormatSchema,
   MatchModeSchema,
   MatchStatusSchema,
+  NEWS_CATEGORIES,
+  NewsCategorySchema,
   ReplayControlRequestSchema,
   SignupRequestSchema,
+  SummarizeNewsRequestSchema,
   type ChatMessageDTO,
   type LeaderboardEntryDTO,
   type MatchesListResponse,
@@ -37,6 +40,7 @@ import {
   listMatches,
 } from "../modules/matches/matchService.js";
 import { controlReplayMatch } from "../modules/matches/replayService.js";
+import { listCricketNews, summarizeNewsArticle } from "../modules/news/newsService.js";
 import { canSubmitPredictionForOver } from "../modules/predictions/predictionRules.js";
 import { openApiDocument } from "../docs/openapi.js";
 
@@ -506,5 +510,53 @@ apiRouter.post(
     const { action, intervalMs } = req.body as z.infer<typeof ReplayControlRequestSchema>;
     const result = await controlReplayMatch(matchId, action, intervalMs);
     res.json(result);
+  }),
+);
+
+// ===== Real Cricket News =====
+apiRouter.get("/news/categories", (_req, res) => {
+  res.json({ categories: NEWS_CATEGORIES });
+});
+
+apiRouter.get(
+  "/news",
+  asyncHandler(async (req, res) => {
+    const categoryRaw = req.query.category ? String(req.query.category).toUpperCase() : "LATEST";
+    const categoryParsed = NewsCategorySchema.safeParse(categoryRaw);
+    if (!categoryParsed.success) {
+      throw Errors.badRequest("Invalid news category filter");
+    }
+
+    const page = Number.parseInt(String(req.query.page ?? "1"), 10);
+    const pageSize = Number.parseInt(String(req.query.pageSize ?? "12"), 10);
+    const q = req.query.q ? String(req.query.q) : undefined;
+    const refresh = req.query.refresh === "true";
+
+    const response = await listCricketNews({
+      category: categoryParsed.data,
+      page: Number.isFinite(page) && page >= 1 ? page : 1,
+      pageSize: Number.isFinite(pageSize) && pageSize >= 1 ? pageSize : 12,
+      q,
+      refresh,
+    });
+    res.json(response);
+  }),
+);
+
+const newsAiRateLimit = createRateLimiter({
+  name: "news-ai",
+  maxRequests: 10,
+  windowSeconds: 60,
+  message: "Too many AI summary requests. Please wait a moment.",
+});
+
+apiRouter.post(
+  "/news/summarize",
+  newsAiRateLimit,
+  validateBody(SummarizeNewsRequestSchema),
+  asyncHandler(async (req, res) => {
+    const { articleId } = req.body as z.infer<typeof SummarizeNewsRequestSchema>;
+    const summary = await summarizeNewsArticle(articleId);
+    res.json(summary);
   }),
 );

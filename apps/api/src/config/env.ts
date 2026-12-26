@@ -35,6 +35,17 @@ const EnvSchema = z.object({
   PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(10000),
   PROVIDER_MAX_RETRIES: z.coerce.number().int().min(0).max(6).default(3),
   REPLAY_DELIVERY_INTERVAL_MS: z.coerce.number().int().min(500).max(15000).default(3000),
+
+  // Real Cricket News Provider
+  NEWS_PROVIDER: z.enum(["newsapi", "gnews", "rss", "none"]).default("rss"),
+  NEWS_API_KEY: z.string().default(""),
+  NEWS_RSS_FEEDS: z
+    .string()
+    .default(
+      "BBC Sport Cricket|https://feeds.bbci.co.uk/sport/cricket/rss.xml,ESPNcricinfo|https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
+    ),
+  NEWS_CACHE_TTL_SECONDS: z.coerce.number().int().min(60).max(7200).default(600),
+  NEWS_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(8000),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

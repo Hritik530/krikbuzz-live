@@ -451,3 +451,79 @@ export function bucketDbToApi(bucket: "ZERO_TO_FIVE" | "SIX_TO_TEN" | "ELEVEN_PL
       return "11+";
   }
 }
+
+// ===== Cricket News Contracts =====
+export const NewsCategorySchema = z.enum([
+  "LATEST",
+  "INTERNATIONAL",
+  "INDIA",
+  "WOMENS",
+  "TEST",
+  "ODI",
+  "T20",
+  "LEAGUES",
+  "PLAYER",
+  "SERIES",
+]);
+export type NewsCategory = z.infer<typeof NewsCategorySchema>;
+
+export interface NewsCategoryMeta {
+  id: NewsCategory;
+  label: string;
+}
+
+export const NEWS_CATEGORIES: NewsCategoryMeta[] = [
+  { id: "LATEST", label: "Latest Cricket News" },
+  { id: "INTERNATIONAL", label: "International Cricket" },
+  { id: "INDIA", label: "India Cricket" },
+  { id: "WOMENS", label: "Women's Cricket" },
+  { id: "TEST", label: "Test Cricket" },
+  { id: "ODI", label: "ODI Cricket" },
+  { id: "T20", label: "T20 Cricket" },
+  { id: "LEAGUES", label: "IPL & T20 Leagues" },
+  { id: "PLAYER", label: "Player News" },
+  { id: "SERIES", label: "Series & Tournaments" },
+];
+
+export interface NewsArticleDTO {
+  id: string;
+  title: string;
+  summary: string | null;
+  aiSummary: string | null;
+  isAiSummary: boolean;
+  url: string;
+  imageUrl: string | null;
+  sourceName: string;
+  publishedAt: string | null;
+  category: NewsCategory;
+  categories: NewsCategory[];
+}
+
+export interface NewsListResponseDTO {
+  articles: NewsArticleDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+  providerConfigured: boolean;
+  providerName: string;
+  cached: boolean;
+  fetchedAt: string | null;
+  aiSummariesAvailable: boolean;
+  message: string | null;
+}
+
+export const SummarizeNewsRequestSchema = z.object({
+  articleId: z.string().trim().min(1).max(256),
+});
+export type SummarizeNewsRequest = z.infer<typeof SummarizeNewsRequestSchema>;
+
+export interface SummarizeNewsResponseDTO {
+  articleId: string;
+  aiSummary: string;
+  isAiSummary: true;
+  sourceUrl: string;
+  sourceName: string;
+  model: string;
+  disclaimer: string;
+}

@@ -202,5 +202,51 @@ export const openApiDocument = {
         },
       },
     },
+    "/news": {
+      get: {
+        summary: "Get paginated real cricket news articles from authorized news sources",
+        parameters: [
+          {
+            name: "category",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: [
+                "LATEST",
+                "INTERNATIONAL",
+                "INDIA",
+                "WOMENS",
+                "TEST",
+                "ODI",
+                "T20",
+                "LEAGUES",
+                "PLAYER",
+                "SERIES",
+              ],
+            },
+          },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
+          { name: "pageSize", in: "query", schema: { type: "integer", default: 12 } },
+          { name: "q", in: "query", schema: { type: "string" } },
+        ],
+        responses: { "200": { description: "Paginated real cricket news articles" } },
+      },
+    },
+    "/news/categories": {
+      get: {
+        summary: "List supported cricket news categories",
+        responses: { "200": { description: "Category metadata list" } },
+      },
+    },
+    "/news/summarize": {
+      post: {
+        summary: "Generate a strictly grounded AI summary for an existing retrieved cricket news article",
+        responses: {
+          "200": { description: "AI summary with disclaimer and original source URL" },
+          "404": { description: "Article not found in current feed" },
+          "422": { description: "AI provider not configured" },
+        },
+      },
+    },
   },
 };
