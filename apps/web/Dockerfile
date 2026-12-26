@@ -24,4 +24,4 @@ COPY --from=builder /app/packages/shared-types ./packages/shared-types
 
 WORKDIR /app/apps/web
 EXPOSE 3000
-CMD ["npx", "next", "start", "-p", "3000"]
+CMD ["npx", "next", "start", "-H", "0.0.0.0"]

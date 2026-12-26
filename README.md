@@ -173,11 +173,14 @@ localhost URLs from `.env.example` in production.
 - Pre-Deploy Command: `npm run render:predeploy`
 - Start Command: `npm run start:api`
 - Health Check Path: `/api/health`
+- Listens on Render's `PORT` (defaults to `4000`) at `0.0.0.0`.
 
 **Web service**
 
 - Build Command: `npm run render-build-web`
 - Start Command: `npm run start:web`
+- Health Check Path: `/`
+- Next.js binds to `0.0.0.0` and uses Render's `PORT` (local default `3000`).
 
 The build commands include dev dependencies because the workspace builds need
 TypeScript, Prisma CLI, Tailwind CSS, PostCSS, and Autoprefixer. Keep these as
