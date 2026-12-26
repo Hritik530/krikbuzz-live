@@ -161,6 +161,43 @@ npm run typecheck
 npm run build
 ```
 
+## Render Deployment
+
+Deploy the API and web app as separate Render Node web services. The API uses a
+Render Postgres database and Render Key Value instance; do not use the
+localhost URLs from `.env.example` in production.
+
+**API service**
+
+- Build Command: `npm ci --include=dev && npm run prisma:generate && npm run build:shared && npm run build:api`
+- Pre-Deploy Command: `npm run prisma:migrate:deploy`
+- Start Command: `npm run start:api`
+- Health Check Path: `/api/health`
+
+**Web service**
+
+- Build Command: `npm ci --include=dev && npm run build:shared && npm run build:web`
+- Start Command: `npm run start:web`
+
+Set these environment variables in the Render Dashboard:
+
+- API: `NODE_ENV=production`, `DATABASE_URL` (Render Postgres internal URL),
+  `REDIS_URL` (Render Key Value URL), `JWT_SECRET` (random secret of at least
+  32 characters), and `WEB_APP_URL` (the web service's public HTTPS URL).
+- Web: `NODE_ENV=production`, `NEXT_PUBLIC_API_BASE_URL` (API public URL ending
+  in `/api`), and `NEXT_PUBLIC_WS_URL` (API public URL with `wss://` and ending
+  in `/ws`).
+- Optional API integrations: `CRICKET_PROVIDER` and
+  `CRICKET_PROVIDER_API_KEY`; `AI_PROVIDER` and `AI_API_KEY`.
+- Do not set `PORT`; Render provides it.
+
+The Pre-Deploy Command runs migrations after the build with the API service's
+environment. Render makes this command available for paid web services. If the
+service plan does not support it, use
+`npm run prisma:migrate:deploy && npm run start:api` as the Start Command
+instead. Keep migrations out of the Build Command because the build does not
+need a live database.
+
 ## Full Docker Compose Deployment
 
 ```bash

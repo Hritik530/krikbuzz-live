@@ -58,8 +58,25 @@ if (!parsed.success) {
 
 export const env: AppEnv = parsed.data;
 
-if (env.NODE_ENV === "production" && env.JWT_SECRET.startsWith("dev-only-")) {
-  throw new Error("JWT_SECRET must be set to a secure random string in production.");
+if (env.NODE_ENV === "production") {
+  if (env.JWT_SECRET.startsWith("dev-only-")) {
+    throw new Error("JWT_SECRET must be set to a secure random string in production.");
+  }
+
+  if (!process.env.DATABASE_URL?.trim()) {
+    throw new Error("DATABASE_URL must be set to a reachable PostgreSQL database in production.");
+  }
+
+  let databaseHostname: string;
+  try {
+    databaseHostname = new URL(env.DATABASE_URL).hostname.toLowerCase();
+  } catch {
+    throw new Error("DATABASE_URL must be a valid PostgreSQL connection URL in production.");
+  }
+
+  if (["localhost", "127.0.0.1", "::1", "[::1]"].includes(databaseHostname)) {
+    throw new Error("DATABASE_URL cannot point to localhost in production; use the Render database URL.");
+  }
 }
 
 export function isProviderConfigured(): boolean {
