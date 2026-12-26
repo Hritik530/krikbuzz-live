@@ -215,6 +215,13 @@ Render Dashboard Build/Pre-Deploy/Start commands are not changed by a Git push
 unless the service is managed by a Blueprint. For an existing Dashboard-created
 service, update the commands in **Settings** and redeploy.
 
+## Vercel API Build
+
+The root `vercel.json` configures Vercel to install the npm workspaces once from
+the repository root and build the API without running database migrations.
+Set the Vercel Root Directory to the repository root (`./`); do not use
+`npm install --prefix=../..` from that directory.
+
 ## Full Docker Compose Deployment
 
 ```bash
