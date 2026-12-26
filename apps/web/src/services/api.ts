@@ -12,12 +12,15 @@ import type {
   MatchFormat,
   MatchMode,
   MatchStatus,
+  NewsCategory,
+  NewsListResponseDTO,
   PredictionBucketApi,
   PredictionDTO,
   ReplayControlRequest,
   ReplayControlResponseDTO,
   ScorecardResponseDTO,
   SignupRequest,
+  SummarizeNewsResponseDTO,
 } from "@krikbuzz/shared-types";
 import { useAuthStore } from "@/store/authStore";
 
@@ -129,5 +132,28 @@ export const api = {
     apiFetch<ReplayControlResponseDTO>(`/matches/${encodeURIComponent(id)}/simulate`, {
       method: "POST",
       body: JSON.stringify(body),
+    }),
+
+  listNews: (filters: {
+    category?: NewsCategory;
+    page?: number;
+    pageSize?: number;
+    q?: string;
+    refresh?: boolean;
+  }) => {
+    const params = new URLSearchParams();
+    if (filters.category) params.set("category", filters.category);
+    if (filters.page) params.set("page", String(filters.page));
+    if (filters.pageSize) params.set("pageSize", String(filters.pageSize));
+    if (filters.q) params.set("q", filters.q);
+    if (filters.refresh) params.set("refresh", "true");
+    const qs = params.toString();
+    return apiFetch<NewsListResponseDTO>(`/news${qs ? `?${qs}` : ""}`);
+  },
+
+  summarizeNewsArticle: (articleId: string) =>
+    apiFetch<SummarizeNewsResponseDTO>("/news/summarize", {
+      method: "POST",
+      body: JSON.stringify({ articleId }),
     }),
 };

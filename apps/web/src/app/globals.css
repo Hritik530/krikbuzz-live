@@ -3,9 +3,23 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+html,
+body {
+  overflow-x: hidden;
 }
 
 body {
-  @apply bg-pitch-950 text-slate-100 antialiased selection:bg-turf-500/30 selection:text-turf-400;
+  @apply bg-surface-page text-ink-primary antialiased selection:bg-brand-light selection:text-brand-darker;
+}
+
+/* Hide scrollbars cleanly for horizontal match strips & carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
