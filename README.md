@@ -217,10 +217,17 @@ service, update the commands in **Settings** and redeploy.
 
 ## Vercel API Build
 
-The root `vercel.json` configures Vercel to install the npm workspaces once from
-the repository root and build the API without running database migrations.
-Set the Vercel Root Directory to the repository root (`./`); do not use
-`npm install --prefix=../..` from that directory.
+The `apps/api/vercel.json` configures the API as an Express project. Set the
+Vercel Root Directory to `apps/api` so Vercel discovers `src/index.ts` and so
+the `--prefix=../..` install path resolves to the repository root workspace.
+Use the Express preset and leave Output Directory unset; the app deploys as a
+Vercel Function, not a static `public/` directory. The build generates the
+shared package and Prisma client, then compiles the API without running
+database migrations.
+
+The Vercel function adapter serves the REST API. Vercel Functions do not
+provide the persistent WebSocket server or long-running ingestion workers
+started by `src/server.ts`; use the Render API service for those features.
 
 ## Full Docker Compose Deployment
 
