@@ -14,6 +14,8 @@
     "build:web": "npm run build --workspace=apps/web",
     "start:api": "npm run start --workspace=apps/api",
     "start:web": "npm run start --workspace=apps/web",
+    "render-build-api": "node scripts/render-build.js api",
+    "render-build-web": "node scripts/render-build.js web",
     "dev": "npm run build:shared && concurrently -n api,web -c blue,green \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/web\"",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",

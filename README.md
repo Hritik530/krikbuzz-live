@@ -169,19 +169,21 @@ localhost URLs from `.env.example` in production.
 
 **API service**
 
-- Build Command: `npm ci --include=dev && npm run prisma:generate && npm run build`
+- Build Command: `npm run render-build-api`
 - Pre-Deploy Command: `npm run render:predeploy`
 - Start Command: `npm run start:api`
 - Health Check Path: `/api/health`
 
 **Web service**
 
-- Build Command: `npm ci --include=dev && npm run build:shared && npm run build:web`
+- Build Command: `npm run render-build-web`
 - Start Command: `npm run start:web`
 
 The build commands include dev dependencies because the workspace builds need
 TypeScript, Prisma CLI, Tailwind CSS, PostCSS, and Autoprefixer. Keep these as
 build-time `devDependencies`; don't omit them during Render's install step.
+The Render build script names use only characters accepted by Render's Build
+Command field and run each install/build step sequentially.
 
 The root `build` command compiles the shared package, API, and web app; it does
 not connect to PostgreSQL.
