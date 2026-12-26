@@ -22,6 +22,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
+    "render:predeploy": "node scripts/assert-remote-database.js && npm run prisma:migrate:deploy",
     "prisma:studio": "prisma studio",
     "test": "npm run build:shared && npm run test --workspace=apps/api",
     "typecheck": "npm run build:shared && npm run typecheck --workspace=apps/api && npm run typecheck --workspace=apps/web",

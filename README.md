@@ -169,8 +169,8 @@ localhost URLs from `.env.example` in production.
 
 **API service**
 
-- Build Command: `npm ci --include=dev && npm run prisma:generate && npm run build:shared && npm run build:api`
-- Pre-Deploy Command: `npm run prisma:migrate:deploy`
+- Build Command: `npm install && npm run prisma:generate && npm run build`
+- Pre-Deploy Command: `npm run render:predeploy`
 - Start Command: `npm run start:api`
 - Health Check Path: `/api/health`
 
@@ -178,6 +178,9 @@ localhost URLs from `.env.example` in production.
 
 - Build Command: `npm ci --include=dev && npm run build:shared && npm run build:web`
 - Start Command: `npm run start:web`
+
+The root `build` command compiles the shared package, API, and web app; it does
+not connect to PostgreSQL.
 
 Set these environment variables in the Render Dashboard:
 
@@ -192,11 +195,16 @@ Set these environment variables in the Render Dashboard:
 - Do not set `PORT`; Render provides it.
 
 The Pre-Deploy Command runs migrations after the build with the API service's
-environment. Render makes this command available for paid web services. If the
+environment. It first rejects missing or loopback `DATABASE_URL` values.
+Render makes Pre-Deploy Commands available for paid web services. If the
 service plan does not support it, use
-`npm run prisma:migrate:deploy && npm run start:api` as the Start Command
-instead. Keep migrations out of the Build Command because the build does not
-need a live database.
+`npm run render:predeploy && npm run start:api` as the Start Command instead.
+Keep migrations out of the Build Command because the build does not need a
+live database.
+
+Render Dashboard Build/Pre-Deploy/Start commands are not changed by a Git push
+unless the service is managed by a Blueprint. For an existing Dashboard-created
+service, update the commands in **Settings** and redeploy.
 
 ## Full Docker Compose Deployment
 
